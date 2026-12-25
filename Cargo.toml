@@ -1,0 +1,30 @@
+[package]
+name = "gpui-mvvm"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+async-compat = "0.2"
+async-trait = "0.1"
+gpui-kit = "1.1.0"
+http = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "system-proxy"] }
+reqwest-middleware = "0.4"
+serde = { version = "1", features = ["derive"] }
+
+# Debug builds also run outside the host filesystem on phones and simulators.
+[target.'cfg(any(target_os = "ios", target_os = "android"))'.dependencies]
+rust-embed = { version = "8", features = ["debug-embed"] }
+# rustls-native-certs probes Unix certificate paths on both mobile platforms.
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-webpki-roots"] }
+
+[target.'cfg(not(any(target_os = "ios", target_os = "android")))'.dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-native-roots"] }
+
+[target.'cfg(target_os = "ios")'.dependencies]
+gpui_platform = { version = "=0.3.0", default-features = false, features = ["runtime_shaders"] }
+ttf-noto-sans = "0.1.2"
+
+[dev-dependencies]
+futures-lite = "2"
+gpui-kit = { version = "1.1.0", features = ["test-support"] }

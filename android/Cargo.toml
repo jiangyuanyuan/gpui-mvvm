@@ -1,0 +1,20 @@
+[package]
+name = "gpui-mvvm-android"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+gpui-mvvm = { path = ".." }
+gpui-mobile = { git = "https://github.com/itsbalamurali/gpui-mobile", rev = "a6d4262a4d2b5cb75faf609b9e325e4df08f78c4", default-features = false }
+android-activity = { version = "0.6.1", features = ["native-activity"] }
+android_logger = "0.15"
+log = "0.4"
+
+# The emulator's Vulkan driver crashes in vkSetDebugUtilsObjectNameEXT.
+# wgpu-types derives its default GPU debug flags from this crate's build profile.
+[profile.dev.package.wgpu-types]
+debug-assertions = false

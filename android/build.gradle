@@ -1,0 +1,44 @@
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.13.0'
+    }
+}
+apply plugin: 'com.android.application'
+
+android {
+    namespace = 'dev.gpui.starter'
+    compileSdk = 36
+    ndkVersion = '28.2.13676358'
+
+    defaultConfig {
+        applicationId = 'dev.gpui.starter'
+        minSdk = 26
+        targetSdk = 36
+        versionCode = 1
+        versionName = '0.1.0'
+        ndk { abiFilters 'arm64-v8a' }
+    }
+    sourceSets {
+        debug {
+            java.srcDir 'build/generated/gpui/debug/java'
+            jniLibs.srcDir 'build/generated/gpui/debug/jniLibs'
+        }
+        release {
+            java.srcDir 'build/generated/gpui/release/java'
+            jniLibs.srcDir 'build/generated/gpui/release/jniLibs'
+        }
+    }
+}
+
+['debug', 'release'].each { profile ->
+    def variant = profile.capitalize()
+    def rust = tasks.register("buildRust${variant}", Exec) {
+        environment 'ANDROID_HOME', android.sdkDirectory.absolutePath
+        commandLine 'bash', 'build-rust.sh', profile
+    }
+    tasks.matching { it.name == "pre${variant}Build" }.configureEach { dependsOn rust }
+}
